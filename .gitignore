@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Secrets - never commit your API keys
+.env
+.env.local
+
+# Local database (regenerate with: npm run seed)
+data.db
+*.db-journal
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

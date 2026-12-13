@@ -1,0 +1,37 @@
+{
+  "name": "hitl",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/server.ts",
+  "scripts": {
+    "dev": "tsx watch src/server.ts"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mdjamilkashemporosh/hitl.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/mdjamilkashemporosh/hitl/issues"
+  },
+  "homepage": "https://github.com/mdjamilkashemporosh/hitl#readme",
+  "dependencies": {
+    "@langchain/core": "^1.5.4",
+    "@langchain/deepseek": "^1.1.30",
+    "@langchain/langgraph": "^1.8.0",
+    "@langchain/langgraph-checkpoint-redis": "^1.1.2",
+    "redis": "^6.4.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16"
+  }
+}
