@@ -64,7 +64,11 @@ The dev server uses port **3001** because the backend owns port 3000.
 | ------------- | -------------------- | ----------------------- |
 | `BACKEND_URL` | proxy route handlers | `http://localhost:3000` |
 
-To point the console at another backend, create `frontend/.env.local`:
+To point the console at another backend, copy the example env file and edit it:
+
+```bash
+cp .env.example .env.local
+```
 
 ```bash
 BACKEND_URL=http://localhost:8080
@@ -115,6 +119,7 @@ frontend/
 │   └── icons.tsx                   # inline SVG icons
 ├── public/                         # static assets
 ├── next.config.ts                  # Next.js config (Turbopack CSS, cacheComponents)
+├── .env.example                    # sample BACKEND_URL
 ├── eslint.config.mjs
 ├── tsconfig.json
 ├── package.json
@@ -149,6 +154,8 @@ Treat this as a reference for the wiring, not as something to expose unchanged.
 ## Contributing
 
 Run `npm run lint` and `npm run build` before opening a PR, and keep server-side data access in the `app/api/` proxy handlers rather than calling the backend from the browser.
+
+Project-wide guidelines are in [`../CONTRIBUTING.md`](../CONTRIBUTING.md), and all participants are expected to follow the [`../CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md). Report security issues privately per [`../SECURITY.md`](../SECURITY.md).
 
 ## Author
 

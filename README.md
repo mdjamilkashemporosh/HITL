@@ -50,11 +50,8 @@ START -> write_draft -> review (interrupt) -+-> finish -> END
 npm install
 
 # 2. Create your env file (root; loaded by the backend)
-cat > .env.local <<'EOF'
-DEEPSEEK_API_KEY=your-key-here
-REDIS_URL=redis://localhost:6379
-PORT=3000
-EOF
+cp .env.example .env.local
+# then fill in DEEPSEEK_API_KEY and REDIS_URL
 
 # 3. Start Redis
 docker run -d --name hitl-redis -p 6379:6379 redis:7
@@ -198,15 +195,28 @@ hitl/
 │   │   ├── thread-viewer.tsx       # thread history dialog
 │   │   └── icons.tsx
 │   ├── next.config.ts
+│   ├── .env.example
 │   └── README.md
 ├── package.json
+├── .env.example
 ├── LICENSE
-└── README.md
+├── README.md
+├── CONTRIBUTING.md
+├── CODE_OF_CONDUCT.md
+├── SECURITY.md
 ```
 
 ## Contributing
 
-Frontend notes and scripts are in `frontend/README.md`. Start the backend (`npm run dev`), start the console (`cd frontend && npm run dev`), and check the frontend builds (`cd frontend && npm run build` / `npm run lint`) before opening a PR.
+Guidelines, local checks, and the PR checklist are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+All participants are expected to follow the [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+For security issues, see [`SECURITY.md`](SECURITY.md).
+
+## Security
+
+This is a reference implementation and is not hardened for production. Please
+report vulnerabilities privately as described in [`SECURITY.md`](SECURITY.md),
+not in public issues.
 
 ## Author
 
