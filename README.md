@@ -6,6 +6,25 @@ This repository is a small, readable reference implementation. It shows how the 
 
 Not hardened for production. See Scope before exposing anything.
 
+## Table of Contents
+
+- [Architecture](#architecture)
+- [Demo](#demo)
+- [Requirements](#requirements)
+- [Setup](#setup)
+  - [Environment variables](#environment-variables)
+- [Run the backend](#run-the-backend)
+- [Run the console](#run-the-console)
+- [API](#api)
+- [Scope](#scope)
+  - [Handled here](#handled-here)
+  - [Left to you](#left-to-you)
+- [Project structure](#project-structure)
+- [Contributing](#contributing)
+- [Security](#security)
+- [Author](#author)
+- [License](#license)
+
 ## Architecture
 
 ```mermaid
@@ -39,10 +58,7 @@ START -> write_draft -> review (interrupt) -+-> finish -> END
 
 ## Demo
 
-
-
 https://github.com/user-attachments/assets/4b8790e9-2b49-4345-a2f9-d7e9d95f2327
-
 
 ## Requirements
 

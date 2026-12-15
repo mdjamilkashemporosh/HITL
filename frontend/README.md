@@ -6,6 +6,23 @@ This app is the client half of the reference implementation: describe a task, re
 
 Not hardened for production. See Scope before exposing anything.
 
+## Table of Contents
+
+- [Architecture](#architecture)
+- [Features](#features)
+- [Requirements](#requirements)
+- [Setup](#setup)
+  - [Environment variables](#environment-variables)
+- [How it connects](#how-it-connects)
+- [Scripts](#scripts)
+- [Project structure](#project-structure)
+- [Scope](#scope)
+  - [Handled here](#handled-here)
+  - [Left to you](#left-to-you)
+- [Contributing](#contributing)
+- [Author](#author)
+- [License](#license)
+
 ## Architecture
 
 ```mermaid
