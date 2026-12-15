@@ -97,7 +97,7 @@ The backend loads `.env.local` from its working directory before importing the r
 npm run dev        # tsx watch src/server.ts -> http://localhost:3000
 ```
 
-The backend is a plain Node HTTP server (`src/server.ts`) that wraps the route handler in `src/api/route.ts`. It also handles `GET /health` and `GET /api/threads/:threadId` directly and loads the graph lazily on first use.
+The backend is an Express server (`src/server.ts`) that wraps the route handler in `src/api/route.ts`. It also handles `GET /health` and `GET /api/threads/:threadId` directly and loads the graph lazily on first use.
 
 ## Run the console
 
@@ -206,7 +206,7 @@ Treat this as a reference for the wiring, not as something to expose unchanged.
 ```text
 hitl/
 ├── src/
-│   ├── server.ts                   # Node HTTP server (port 3000), .env.local loader
+│   ├── server.ts                   # Express server (port 3000), .env.local loader
 │   ├── api/
 │   │   └── route.ts                # POST handler: start or resume a run
 │   └── graph.ts                    # StateGraph, interrupt, Redis checkpointer, thread replay

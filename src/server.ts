@@ -1,8 +1,8 @@
-import {
-  createServer,
-  type IncomingMessage,
-  type ServerResponse,
-} from "node:http";
+import express, {
+  type NextFunction,
+  type Request,
+  type Response,
+} from "express";
 
 function loadLocalEnv(): void {
   try {
@@ -10,19 +10,6 @@ function loadLocalEnv(): void {
   } catch {
     // .env.local is optional; production should provide real env vars.
   }
-}
-
-async function readBody(req: IncomingMessage): Promise<string> {
-  const chunks: Buffer[] = [];
-  for await (const chunk of req) {
-    chunks.push(chunk as Buffer);
-  }
-  return Buffer.concat(chunks).toString("utf8");
-}
-
-function sendJson(res: ServerResponse, status: number, body: unknown): void {
-  res.writeHead(status, { "content-type": "application/json; charset=utf-8" });
-  res.end(JSON.stringify(body));
 }
 
 async function main(): Promise<void> {
@@ -33,87 +20,99 @@ async function main(): Promise<void> {
   const { getThread } = await import("./graph");
 
   const port = Number(process.env.PORT ?? 3000);
+  const app = express();
 
-  const server = createServer(async (req, res) => {
-    const url = new URL(
-      req.url ?? "/",
-      `http://${req.headers.host ?? "localhost"}`,
-    );
+  // Keep the raw body so malformed JSON is rejected before the graph runs.
+  app.use(express.text({ type: () => true, limit: "1mb" }));
 
-    if (req.method === "GET" && url.pathname === "/health") {
-      sendJson(res, 200, { status: "ok" });
-      return;
-    }
-
-    const threadMatch = url.pathname.match(/^\/api\/threads\/([^/]+)$/);
-    if (req.method === "GET" && threadMatch) {
-      let threadId: string;
-      try {
-        threadId = decodeURIComponent(threadMatch[1]);
-      } catch {
-        sendJson(res, 400, { error: "Invalid thread ID" });
-        return;
-      }
-
-      if (!threadId) {
-        sendJson(res, 400, { error: "Thread ID is required" });
-        return;
-      }
-
-      try {
-        const thread = await getThread(threadId);
-        if (!thread) {
-          sendJson(res, 404, { error: `Thread not found: ${threadId}` });
-          return;
-        }
-        sendJson(res, 200, thread);
-      } catch (error) {
-        console.error(`GET /api/threads/${threadId} failed:`, error);
-        sendJson(res, 500, { error: "Could not load thread" });
-      }
-      return;
-    }
-
-    if (
-      req.method === "POST" &&
-      (url.pathname === "/api/run" || url.pathname === "/api")
-    ) {
-      try {
-        const rawBody = await readBody(req);
-
-        // Reject malformed JSON up front so the graph is never invoked with junk.
-        if (rawBody) {
-          try {
-            JSON.parse(rawBody);
-          } catch {
-            sendJson(res, 400, { error: "Invalid JSON body" });
-            return;
-          }
-        }
-
-        const request = new Request(url, {
-          method: "POST",
-          headers: {
-            "content-type":
-              req.headers["content-type"] ?? "application/json; charset=utf-8",
-          },
-          body: rawBody,
-        });
-
-        const response = await POST(request);
-        res.writeHead(response.status, Object.fromEntries(response.headers));
-        res.end(await response.text());
-      } catch (error) {
-        console.error("POST /api/run failed:", error);
-        sendJson(res, 500, { error: "Internal server error" });
-      }
-      return;
-    }
-
-    sendJson(res, 404, { error: "Not found" });
+  app.get("/health", (_req, res) => {
+    res.json({ status: "ok" });
   });
 
-  server.listen(port, () => {
+  app.get("/api/threads/:threadId", async (req, res) => {
+    const threadId = req.params.threadId;
+
+    if (!threadId) {
+      res.status(400).json({ error: "Thread ID is required" });
+      return;
+    }
+
+    try {
+      const thread = await getThread(threadId);
+      if (!thread) {
+        res.status(404).json({ error: `Thread not found: ${threadId}` });
+        return;
+      }
+      res.json(thread);
+    } catch (error) {
+      console.error(`GET /api/threads/${threadId} failed:`, error);
+      res.status(500).json({ error: "Could not load thread" });
+    }
+  });
+
+  const handleRun = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const rawBody = typeof req.body === "string" ? req.body : "";
+
+      // Reject malformed JSON up front so the graph is never invoked with junk.
+      if (rawBody) {
+        try {
+          JSON.parse(rawBody);
+        } catch {
+          res.status(400).json({ error: "Invalid JSON body" });
+          return;
+        }
+      }
+
+      const url = new URL(
+        req.originalUrl,
+        `http://${req.headers.host ?? "localhost"}`,
+      );
+      const request = new Request(url, {
+        method: "POST",
+        headers: {
+          "content-type":
+            req.headers["content-type"] ?? "application/json; charset=utf-8",
+        },
+        body: rawBody,
+      });
+
+      const response = await POST(request);
+      res.status(response.status);
+      response.headers.forEach((value, key) => {
+        res.setHeader(key, value);
+      });
+      res.send(await response.text());
+    } catch (error) {
+      console.error("POST /api/run failed:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  };
+
+  app.post("/api/run", handleRun);
+  app.post("/api", handleRun);
+
+  app.use((_req, res) => {
+    res.status(404).json({ error: "Not found" });
+  });
+
+  app.use(
+    (
+      error: unknown,
+      _req: Request,
+      res: Response,
+      _next: NextFunction,
+    ): void => {
+      if (error instanceof URIError) {
+        res.status(400).json({ error: "Invalid thread ID" });
+        return;
+      }
+      console.error("Unhandled request error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    },
+  );
+
+  const server = app.listen(port, () => {
     console.log(`HITL backend listening on http://localhost:${port}`);
     console.log(`  POST /api/run  - start or resume a run (alias: POST /api)`);
     console.log(`  GET  /api/threads/:threadId - read a thread's conversation`);
