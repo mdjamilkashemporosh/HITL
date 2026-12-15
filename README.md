@@ -37,6 +37,13 @@ START -> write_draft -> review (interrupt) -+-> finish -> END
 - A resume command with `{ action: "approve" }` routes to `finish`; `{ action: "revise", feedback }` loops back to `write_draft`.
 - State and run history are persisted per `threadId` in Redis via `RedisSaver`.
 
+## Demo
+
+
+
+https://github.com/user-attachments/assets/4b8790e9-2b49-4345-a2f9-d7e9d95f2327
+
+
 ## Requirements
 
 - **Node.js 20.12+** (the backend uses `process.loadEnvFile`)
