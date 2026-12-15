@@ -126,11 +126,11 @@ See `frontend/README.md` for details.
 
 Backend (`:3000`):
 
-| Method | Path                     | Body / notes                                                                           |
-| ------ | ------------------------ | -------------------------------------------------------------------------------------- |
-| `POST` | `/api/run`               | `{ threadId, task }` to start, `{ threadId, decision }` to resume (alias: `POST /api`) |
-| `GET`  | `/api/threads/:threadId` | Replays the thread's checkpoints into typed messages                                   |
-| `GET`  | `/health`                | `{ status: "ok" }`                                                                     |
+| Method | Path                     | Body / notes                                                      |
+| ------ | ------------------------ | ----------------------------------------------------------------- |
+| `POST` | `/api/run`               | `{ threadId, task }` to start, `{ threadId, decision }` to resume |
+| `GET`  | `/api/threads/:threadId` | Replays the thread's checkpoints into typed messages              |
+| `GET`  | `/health`                | `{ status: "ok" }`                                                |
 
 `POST /api/run` responses:
 

@@ -90,7 +90,6 @@ async function main(): Promise<void> {
   };
 
   app.post("/api/run", handleRun);
-  app.post("/api", handleRun);
 
   app.use((_req, res) => {
     res.status(404).json({ error: "Not found" });
@@ -114,7 +113,7 @@ async function main(): Promise<void> {
 
   const server = app.listen(port, () => {
     console.log(`HITL backend listening on http://localhost:${port}`);
-    console.log(`  POST /api/run  - start or resume a run (alias: POST /api)`);
+    console.log(`  POST /api/run  - start or resume a run`);
     console.log(`  GET  /api/threads/:threadId - read a thread's conversation`);
     console.log(`  GET  /health   - health check`);
   });
